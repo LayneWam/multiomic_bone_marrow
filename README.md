@@ -11,41 +11,36 @@ Analyses 2–4 depend only on the outputs of stage 1, not on each other, and can
 
 ## Pipeline overview
 
-```mermaid
-flowchart TD
-    subgraph P1[1. Preprocessing and annotation]
-        A[Cell Ranger ARC outputs] --> B[job_scatacpro<br/>MACS2 peak re-calling]
-        B --> C[process.R<br/>QC, filtering, WNN]
-        C --> D[removeDoublets.R]
-        D --> E[integrate_rna.R<br/>RPCA integration]
-        E --> F[process.R<br/>reference mapping]
-        F --> G[markers.R · generate_cell_stats.R · figures.R]
-        F --> H[Manual fine-grained annotation]
-    end
-
-    H --> SEU[(SEU_Final<br/>annotated object)]
-    SEU --> MSC[(MSCs_Final<br/>MSC subset)]
-
-    subgraph P2[2. Cell–cell communication]
-        CC[CellChat]
-        CT[CytoTalk]
-    end
-
-    subgraph P3[3. Trajectory analysis]
-        MO[Monocle 3]
-        SL[Slingshot]
-    end
-
-    subgraph P4[4. TRN analysis]
-        T1[Metacells → gene–peak links<br/>+ motif scan + DE/motif enrichment]
-        T1 --> T2[TRN construction]
-        T2 --> T3[Key TF ranking<br/>and network visualization]
-    end
-
-    SEU --> P2
-    MSC --> P3
-    SEU -- whole dataset --> P4
-    MSC -- MSC only --> P4
+```
+Cell Ranger ARC outputs
+│
+▼
+1. PREPROCESSING AND ANNOTATION
+   job_scatacpro             MACS2 peak re-calling
+   process.R (part 1)        QC, filtering, WNN
+   removeDoublets.R          DoubletFinder
+   process.R (part 2)        QC plots, per-sample reference mapping
+   integrate_rna.R           RPCA integration
+   process.R (part 3)        reference mapping of integrated object
+   ├── markers.R, generate_cell_stats.R, figures.R
+   └── manual fine-grained annotation
+│
+▼
+SEU_Final (annotated object)
+├── 2. CELL–CELL COMMUNICATION
+│      ├── CellChat           cellchat_v3.R
+│      └── CytoTalk           01_runCytotalk.R → 02_plotCytotalk.R, 03_analyze_Cyto.R
+│
+├── 4. TRN ANALYSIS (whole dataset)
+│      04 → 05 / 05a / 06 → 07
+│
+└── MSCs_Final (MSC subset)
+       ├── 3. TRAJECTORY ANALYSIS
+       │      ├── Monocle 3   MSC_Monocle3_v3.R
+       │      └── Slingshot   MSC_Slingshot.R
+       │
+       └── 4. TRN ANALYSIS (MSC only)
+              04 → 05 / 05a / 06 → 07 → 08 key TF ranking
 ```
 
 | Analysis | Folder | Scripts | Input object |
