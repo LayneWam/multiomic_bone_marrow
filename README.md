@@ -381,15 +381,17 @@ Cell-type-specific TRNs link transcription factors (TFs) to target genes through
 
 Steps 4.1–4.5 are run twice: once on the whole dataset (scripts without a suffix) and once on MSCs only (`_MSC` scripts). The MSC versions are identical apart from their input object, output folders and the parameters noted below. Each step writes to its own folder (`04_MetacellsOut/`, `05_GenePeakLink/`, …; `_MSC` suffix for the MSC run).
 
-```mermaid
-flowchart LR
-    A[04 Metacells] --> B[05 Gene–peak links]
-    A --> C[05a Motif scan]
-    D[06 DEGs, DAPs,<br/>motif enrichment]
-    B --> E[07 TRN construction]
-    C --> E
-    D --> E
-    E --> F[08 Key TF ranking<br/>MSC only]
+```
+04 Metacells
+├── 05  Gene–peak links ──┐
+└── 05a Motif scan ───────┤
+06 DEGs, DAPs, motif ─────┤
+   enrichment             │
+                          ▼
+                 07 TRN construction
+                          │
+                          ▼
+                 08 Key TF ranking (MSC only)
 ```
 
 ### 4.1 Metacells (`04_TRN_Cell_Type_Metacells.R`)
