@@ -1,0 +1,21 @@
+#!/bin/bash
+#SBATCH -c 3
+#SBATCH --mem-per-cpu=80G
+#SBATCH -t 4-10:00:00
+#SBATCH --output=%x.%j.out
+source ~/.bashrc
+module load singularity
+
+sampleName=H75 ## specify your sample name
+cellrangerOutsDir=/mnt/isilon/cscb/Projects/HubMAP/code/multiome/02-CellRanger/$(sampleName)/outs
+outdir=output/${sampleName}
+
+##make sample specific configure file
+cp Config/configure_user.txt Config/configure_user_${sampleName}.txt
+sed -i "s/Control/${sampleName}/g" Config/configure_user_${sampleName}.txt
+
+singularity exec --bind /mnt/isilon/ --cleanenv \
+  -H /mnt/isilon/tan_lab/lamw2/ \
+  /mnt/isilon/tan_lab/yuw1/scatac-pro_1.5.1.sif \
+  scATAC-pro -s reprocess_cellranger_output -o $outdir -c Config/configure_user_${sampleName}.txt -b \
+   -i /mnt/isilon/cscb/Projects/HubMAP/code/multiome/02-CellRanger/H75/outs/atac_possorted_bam.bam,/mnt/isilon/cscb/Projects/HubMAP/code/multiome/02-CellRanger/H75/outs/atac_fragments.tsv.gz
